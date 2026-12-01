@@ -56,8 +56,26 @@ jobs:
           anchor --version
           solana --version
 
+      - name: Verify program ID before build
+        run: |
+          set -euo pipefail
+          grep -F 'declare_id!("yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv");' programs/solana-pump-lock/src/lib.rs
+          grep -F 'solana_pump_lock = "yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv"' Anchor.toml
+
+      - name: Prepare build directory
+        run: |
+          mkdir -p target/deploy
+
       - name: Build lock program
-        run: anchor build
+        run: |
+          anchor build --ignore-keys
+
+      - name: Verify program ID after build
+        run: |
+          set -euo pipefail
+          grep -F 'declare_id!("yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv");' programs/solana-pump-lock/src/lib.rs
+          grep -F 'solana_pump_lock = "yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv"' Anchor.toml
+          node -e "const idl = require('./target/idl/solana_pump_lock.json'); if (idl.address !== 'yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv') { console.error('FOUT: IDL programadres klopt niet:', idl.address); process.exit(1); } console.log('IDL programadres gecontroleerd:', idl.address);"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

@@ -3,10 +3,24 @@ node_modules/
 out/
 build/
 dist/
+
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+
 .DS_Store
 *.pem
+
+# Tijdelijke bestanden en reservekopieën
+*.backup
+*.backup2
+*.backup3
+*.backup-status
+tsconfig.tsbuildinfo
+
+# Solana wallets en geheime keypairs
+*-keypair.json
+*-wallet.json
+*-wallet-*.json

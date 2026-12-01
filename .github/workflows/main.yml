@@ -1,0 +1,66 @@
+name: Build SOLANA.PUMP Lock Program
+
+on:
+  push:
+    branches:
+      - solana-lock-program
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Solana Lock Program
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libudev-dev
+
+      - name: Install Anchor Version Manager
+        run: |
+          cargo install --git https://github.com/otter-sec/anchor avm --locked --force
+
+      - name: Install Anchor 1.2.1
+        run: |
+          avm install 1.2.1
+          avm use 1.2.1
+
+      - name: Install project Solana toolchain
+        run: |
+          avm solana install
+          avm solana resolve
+
+      - name: Install Solana Platform Tools
+        run: |
+          avm platform-tools install
+
+      - name: Verify tool versions
+        run: |
+          anchor --version
+          solana --version
+
+      - name: Build lock program
+        run: anchor build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solana-pump-lock-devnet-build
+          path: |
+            target/deploy/solana_pump_lock.so
+            target/idl/solana_pump_lock.json
+          if-no-files-found: error
+          retention-days: 14

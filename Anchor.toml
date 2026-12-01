@@ -1,0 +1,17 @@
+[toolchain]
+anchor_version = "1.2.1"
+solana_version = "=4.1.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+solana_pump_lock = "yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv"
+
+[provider]
+cluster = "Devnet"
+wallet = "~/.config/solana/solana-pump-deploy-wallet-new.json"
+
+[scripts]
+test = "echo 'Tests worden later toegevoegd'"

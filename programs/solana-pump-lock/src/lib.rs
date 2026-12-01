@@ -2,8 +2,9 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::program_option::COption;
 use anchor_spl::token::{
-    self, AuthorityType, Mint, SetAuthority, Token, TokenAccount, TransferChecked,
+    self, Mint, SetAuthority, Token, TokenAccount, TransferChecked,
 };
+use anchor_spl::token::spl_token::instruction::AuthorityType;
 
 declare_id!("yxbkrdQPNfjyY4GWq9nRXicGB9kNdXwyZCCFAyQeCqv");
 

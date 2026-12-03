@@ -1,6 +1,7 @@
 "use client";
 
 import SiteHeader from "./components/SiteHeader";
+import MarketOverview from "./components/MarketOverview";
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import {
@@ -69,7 +70,7 @@ function formatTokenAmount(amount: bigint, decimals: number) {
 export default function Home() {
   const { connection } = useConnection();
 
-  const { publicKey, connected, sendTransaction } = useWallet();
+  const { publicKey, connected, sendTransaction, signMessage } = useWallet();
 
   const walletAddress = publicKey?.toString() ?? "";
 
@@ -783,6 +784,113 @@ export default function Home() {
       }
 
       await loadTokenInformation(createdMintAddress);
+
+      if (
+        createdMint.mintAuthority !== null ||
+        createdMint.freezeAuthority !== null
+      ) {
+        setMessage(
+          "De coin is aangemaakt, maar registratie is uit veiligheidsoverwegingen overgeslagen: de bevoegdheden zijn niet allebei ingetrokken."
+        );
+        return;
+      }
+
+      try {
+        if (!signMessage) {
+          throw new Error(
+            "Deze wallet ondersteunt geen berichtondertekening."
+          );
+        }
+
+        setMessage("Wallet-eigendom wordt veilig geverifieerd...");
+
+        const challengeResponse = await fetch("/api/wallet/challenge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            wallet_address: wallet.toBase58(),
+          }),
+        });
+
+        const challenge = await challengeResponse.json();
+
+        if (!challengeResponse.ok) {
+          throw new Error(
+            challenge.error || "Verificatie aanvragen mislukt."
+          );
+        }
+
+        const signed = await signMessage(
+          new TextEncoder().encode(challenge.message)
+        );
+
+        const signatureBase64 = btoa(
+          Array.from(signed, (byte) =>
+            String.fromCharCode(byte)
+          ).join("")
+        );
+
+        const verifyResponse = await fetch("/api/wallet/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            wallet_address: wallet.toBase58(),
+            nonce: challenge.nonce,
+            signature: signatureBase64,
+          }),
+        });
+
+        const verification = await verifyResponse.json();
+
+        if (!verifyResponse.ok) {
+          throw new Error(
+            verification.error || "Wallet-verificatie mislukt."
+          );
+        }
+
+        setMessage("Coin wordt als veiligheidscontrole aangevraagd...");
+
+        const registrationResponse = await fetch(
+          "/api/register-pending-coin",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              mintAddress: createdMintAddress,
+              name: coinName.trim(),
+              ticker: ticker.toUpperCase(),
+              description: description.trim(),
+              imageUrl: imageUpload.url,
+              metadataUrl: metadataUpload.url,
+              transactionSignature: signature,
+              walletAddress: wallet.toBase58(),
+            }),
+          }
+        );
+
+        const registration = await registrationResponse.json();
+
+        if (!registrationResponse.ok) {
+          throw new Error(
+            registration.error || "Registratie van de coin is mislukt."
+          );
+        }
+
+        setMessage(
+          "Coin aangemaakt en geregistreerd als pending_safety. De coin wacht nog op de verplichte veiligheidscontrole."
+        );
+      } catch (registrationError) {
+        console.error("Pending coin registration error:", registrationError);
+        const details =
+          registrationError instanceof Error
+            ? registrationError.message
+            : String(registrationError);
+
+        setMessage(
+          "De coin is aangemaakt op Devnet, maar automatische registratie als pending_safety is niet gelukt: " +
+            details
+        );
+      }
     } catch (error) {
       console.error("Token creation error:", error);
       const details =
@@ -798,30 +906,44 @@ export default function Home() {
       <SiteHeader />
 
       <section className="hero">
+        <p className="eyebrow">THE NEXT GENERATION OF SOLANA</p>
         <h1>
-          LAUNCH YOUR <span>MEMECOIN</span>
+          LAUNCH. <span>TRADE.</span><br />
+          GROW.
         </h1>
-        <p>Create, launch and trade tokens on Solana.</p>
+        <p>
+          Discover a new home for digital assets.
+          Create your coin, build your community and explore the Solana ecosystem.
+        </p>
 
-        {message && <p>{message}</p>}
+        {message && <p role="status">{message}</p>}
 
         {walletAddress && (
-          <p>Connected wallet: {walletAddress}</p>
+          <p className="wallet-status">
+            Wallet connected: {walletAddress}
+          </p>
         )}
+
+        <div className="hero-actions">
+          <a className="hero-button" href="#launch-coin">Create a coin</a>
+          <a className="hero-secondary" href="/coins">Explore the market</a>
+        </div>
       </section>
+
+      <MarketOverview />
 
       <section className="stats">
         <div>
           <h2>0.02 SOL</h2>
-          <p>Planned coin launch fee</p>
+          <p>Planned launch fee</p>
         </div>
         <div>
           <h2>1%</h2>
           <p>Planned trading fee</p>
         </div>
         <div>
-          <h2>Solana</h2>
-          <p>Devnet testing</p>
+          <h2>24/7</h2>
+          <p>Solana ecosystem</p>
         </div>
       </section>
 

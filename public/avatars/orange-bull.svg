@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><ns0:defs>
+    <ns0:linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <ns0:stop offset="0%" stop-color="#202838" />
+      <ns0:stop offset="100%" stop-color="#090b10" />
+    </ns0:linearGradient>
+  </ns0:defs>
+
+  
+  <ns0:g transform="translate(5 5)">
+    <ns0:circle cx="90" cy="90" r="85" fill="url(#background)" stroke="#FFB000" stroke-width="5" />
+    <ns0:path d="M45 65 Q20 25 15 50 Q25 90 45 88" fill="#FFB000" />
+    <ns0:path d="M135 65 Q160 25 165 50 Q155 90 135 88" fill="#FFB000" />
+    <ns0:path d="M42 65 Q90 30 138 65 L130 120 Q90 155 50 120 Z" fill="#FFB000" />
+    <ns0:circle cx="68" cy="85" r="8" fill="#090b10" />
+    <ns0:circle cx="112" cy="85" r="8" fill="#090b10" />
+    <ns0:path d="M72 112 Q90 125 108 112" fill="none" stroke="#090b10" stroke-width="7" stroke-linecap="round" />
+  </ns0:g>
+
+  
+  </ns0:svg>

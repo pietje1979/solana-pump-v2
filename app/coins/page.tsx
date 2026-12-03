@@ -1,5 +1,6 @@
 import SiteHeader from "../components/SiteHeader";
 import CoinMarket from "./CoinMarket";
+import "./coin-market.css";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ type Coin = {
   ticker: string;
   description: string | null;
   image_url: string | null;
+  status: string;
   created_at: string;
 };
 
@@ -24,7 +26,7 @@ async function getCoins(): Promise<Coin[]> {
 
   try {
     const response = await fetch(
-      `${url}/rest/v1/coins?select=id,mint_address,name,ticker,description,image_url,created_at&network=eq.devnet&order=created_at.desc`,
+      `${url}/rest/v1/coins?select=id,mint_address,name,ticker,description,image_url,status,created_at&network=eq.devnet&order=created_at.desc`,
       {
         headers: {
           apikey: key,

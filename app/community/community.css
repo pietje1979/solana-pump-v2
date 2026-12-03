@@ -1,0 +1,79 @@
+/* SOLANA.PUMP Community design */
+
+section:has(> form) {
+  color: #f3f4f6;
+}
+
+section:has(> form) > form {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 176, 0, 0.22);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #151c28, #0d1119);
+  padding: 24px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+}
+
+section:has(> form) > form h2 {
+  letter-spacing: -0.025em;
+}
+
+section:has(> form) input:not([type="file"]),
+section:has(> form) textarea,
+section:has(> form) select {
+  border-color: #303b4d;
+  border-radius: 12px;
+  background-color: #090e17;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+section:has(> form) input:focus,
+section:has(> form) textarea:focus,
+section:has(> form) select:focus {
+  border-color: #ffb000;
+  box-shadow: 0 0 0 3px rgba(255, 176, 0, 0.1);
+}
+
+section:has(> form) button:not(:disabled) {
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+section:has(> form) button:not(:disabled):hover {
+  filter: brightness(1.12);
+}
+
+section:has(> form) article {
+  border-color: #303b4d;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #151c28, #0d1119);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+section:has(> form) article:hover {
+  border-color: rgba(255, 176, 0, 0.4);
+}
+
+section:has(> form) article img {
+  transition: transform 0.2s ease;
+}
+
+section:has(> form) article a:hover img {
+  transform: scale(1.04);
+}
+
+section:has(> form) article textarea {
+  min-height: 76px;
+}
+
+@media (max-width: 640px) {
+  section:has(> form) > form {
+    padding: 17px;
+    border-radius: 16px;
+  }
+
+  section:has(> form) article {
+    padding: 16px;
+    border-radius: 16px;
+  }
+}

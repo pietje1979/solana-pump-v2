@@ -1,0 +1,342 @@
+/* SOLANA.PUMP – Premium Meme Trade */
+
+.coin-market {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 60, 172, 0.14), transparent 42%),
+    #090b10;
+  color: #fff;
+}
+
+/* Introductie */
+
+.coin-market .market-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem;
+  border: 1px solid rgba(255, 60, 172, 0.3);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255, 60, 172, 0.2), transparent 35%),
+    linear-gradient(135deg, #211323, #11151d 65%);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35);
+}
+
+.coin-market .market-hero::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -130px;
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(255, 60, 172, 0.12);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 25px rgba(255, 60, 172, 0.025),
+    0 0 0 50px rgba(255, 60, 172, 0.02);
+  pointer-events: none;
+}
+
+.coin-market .market-hero h1 {
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.045em;
+}
+
+.coin-market .market-hero p,
+.coin-market .market-hero span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Zoek- en sorteerpaneel */
+
+.coin-market .market-panel {
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #171c27, #10131b);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.coin-market .market-panel label {
+  margin-bottom: 10px;
+  color: #d7d9e2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.coin-market .market-input {
+  min-height: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 13px;
+  background: #090c13;
+  color: #fff;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.coin-market .market-input:focus {
+  border-color: #ff3cac;
+  box-shadow: 0 0 0 3px rgba(255, 60, 172, 0.13);
+  outline: none;
+}
+
+.coin-market .market-input::placeholder {
+  color: #697184;
+}
+
+.coin-market .market-panel select {
+  cursor: pointer;
+}
+
+.coin-market .market-panel select option {
+  background: #11151d;
+  color: #fff;
+}
+
+/* Resultatenteller */
+
+.coin-market .market-panel .border-t {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.coin-market .market-panel .border-t p {
+  font-size: 14px;
+}
+
+.coin-market .market-panel .border-t p span {
+  display: inline-flex;
+  min-width: 27px;
+  min-height: 27px;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+  border: 1px solid rgba(255, 60, 172, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 60, 172, 0.12);
+  color: #ff3cac;
+}
+
+/* Coin-kaarten */
+
+.coin-market .coin-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at top right, rgba(255, 60, 172, 0.09), transparent 42%),
+    linear-gradient(155deg, #1c2230, #0d111a 78%);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.coin-market .coin-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff3cac, transparent);
+  opacity: 0.75;
+}
+
+.coin-market .coin-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255, 60, 172, 0.65);
+  box-shadow: 0 20px 48px rgba(255, 60, 172, 0.14);
+}
+
+.coin-market .coin-card img {
+  border-color: rgba(255, 60, 172, 0.3);
+  box-shadow: 0 0 20px rgba(255, 60, 172, 0.08);
+}
+
+.coin-market .coin-card .break-all {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  color: #8d96a8;
+}
+
+.coin-market .coin-card h2 {
+  letter-spacing: -0.025em;
+}
+
+.coin-market .pink-accent {
+  color: #ff3cac;
+}
+
+/* Coin-logo */
+
+.coin-market .coin-card > div:first-child > img,
+.coin-market .coin-card > div:first-child > div {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 60, 172, 0.4);
+  box-shadow: 0 0 22px rgba(255, 60, 172, 0.14);
+}
+
+.coin-market .coin-card > div:first-child {
+  min-height: 82px;
+}
+
+/* Knoppen */
+
+.coin-market .market-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  border: 1px solid rgba(255, 60, 172, 0.4);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff3cac, #d92c91);
+  color: #100711;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 5px 18px rgba(255, 60, 172, 0.16);
+  transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.coin-market .market-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 60, 172, 0.25);
+}
+
+/* Veiligheidspaneel */
+
+.coin-market .status-panel {
+  margin-bottom: 16px;
+  padding: 17px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 17px;
+  background: linear-gradient(145deg, rgba(10, 13, 21, 0.95), rgba(16, 19, 29, 0.95));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+/* Raydium-paneel */
+
+.coin-market .raydium-panel {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid rgba(255, 60, 172, 0.25);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 60, 172, 0.08), rgba(10, 13, 21, 0.96));
+  box-shadow: 0 8px 25px rgba(255, 60, 172, 0.06);
+}
+
+/* Statusbadges */
+
+.coin-market .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.coin-market .status-badge--success {
+  color: #b7ff54;
+  border-color: rgba(163, 255, 18, 0.25);
+  background: rgba(163, 255, 18, 0.09);
+}
+
+.coin-market .status-badge--warning {
+  color: #ffd166;
+  border-color: rgba(255, 209, 102, 0.24);
+  background: rgba(255, 209, 102, 0.09);
+}
+
+.coin-market .status-badge--danger {
+  color: #ff8294;
+  border-color: rgba(255, 107, 129, 0.25);
+  background: rgba(255, 107, 129, 0.09);
+}
+
+/* Raydium-waarschuwingen onder elkaar */
+
+.coin-market .coin-card .raydium-panel .status-badge {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  line-height: 1.6;
+}
+
+.coin-market .coin-card .raydium-panel .status-badge:last-child {
+  margin-bottom: 0;
+}
+
+/* Uitlijning veiligheidscontroles */
+
+.coin-market .status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coin-market .coin-card .text-gray-400 {
+  color: #a1a1aa;
+}
+
+.coin-market .coin-card .text-gray-300 {
+  color: #d4d4dc;
+}
+
+/* Mobiele weergave */
+
+@media (max-width: 640px) {
+  .coin-market .market-hero {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+
+  .coin-market .market-hero h1 {
+    font-size: 2.4rem;
+  }
+
+  .coin-market .market-panel {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .coin-market .coin-card {
+    border-radius: 18px;
+  }
+
+  .coin-market .status-row {
+    align-items: flex-start;
+  }
+
+  .coin-market .status-badge {
+    font-size: 10px;
+  }
+
+  .coin-market .coin-card .raydium-panel .status-badge {
+    max-width: 100%;
+  }
+}
+
+/* Minder beweging indien gewenst */
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-market .coin-card,
+  .coin-market .market-button,
+  .coin-market .market-input {
+    transition: none;
+  }
+}

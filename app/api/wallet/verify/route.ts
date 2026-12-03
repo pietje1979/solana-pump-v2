@@ -72,16 +72,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let signatureBytes: Buffer;
-
-    try {
-      signatureBytes = Buffer.from(signature, "base64");
-    } catch {
-      return NextResponse.json(
-        { error: "Ongeldige handtekening." },
-        { status: 400 }
-      );
-    }
+    const signatureBytes = Buffer.from(signature, "base64");
 
     if (
       signatureBytes.length !== 64 ||
@@ -124,6 +115,7 @@ export async function POST(req: NextRequest) {
       verified: true,
       wallet_address: wallet
     });
+
     response.cookies.set(walletSessionCookie, createWalletSession(wallet), {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -131,8 +123,11 @@ export async function POST(req: NextRequest) {
       path: "/",
       maxAge: 7 * 24 * 60 * 60
     });
+
     return response;
-  } catch {
+  } catch (error) {
+    console.error("Wallet-verificatie fout:", error);
+
     return NextResponse.json(
       { error: "Er ging iets mis bij wallet-verificatie." },
       { status: 500 }

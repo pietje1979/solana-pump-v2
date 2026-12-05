@@ -17,20 +17,35 @@ export async function GET() {
       assets.map(async (asset) => {
         const tickerUrl = `https://api.kraken.com/0/public/Ticker?pair=${asset.pair}`;
         const chartUrl = `https://api.kraken.com/0/public/OHLC?pair=${asset.pair}&interval=5`;
+        const weeklyUrl = `https://api.kraken.com/0/public/OHLC?pair=${asset.pair}&interval=60`;
+        const yearlyUrl = `https://api.kraken.com/0/public/OHLC?pair=${asset.pair}&interval=1440`;
 
-        const [tickerResponse, chartResponse] = await Promise.all([
+        const [
+          tickerResponse,
+          chartResponse,
+          weeklyResponse,
+          yearlyResponse,
+        ] = await Promise.all([
           fetch(tickerUrl, { cache: "no-store" }),
           fetch(chartUrl, { cache: "no-store" }),
+          fetch(weeklyUrl, { cache: "no-store" }),
+          fetch(yearlyUrl, { cache: "no-store" }),
         ]);
 
         const tickerData = await tickerResponse.json();
         const chartData = await chartResponse.json();
+        const weeklyData = await weeklyResponse.json();
+        const yearlyData = await yearlyResponse.json();
 
         if (
           !tickerResponse.ok ||
           !chartResponse.ok ||
+          !weeklyResponse.ok ||
+          !yearlyResponse.ok ||
           tickerData.error?.length ||
-          chartData.error?.length
+          chartData.error?.length ||
+          weeklyData.error?.length ||
+          yearlyData.error?.length
         ) {
           throw new Error("Marktgegevens ophalen mislukt");
         }
@@ -44,6 +59,14 @@ export async function GET() {
           (value) => Array.isArray(value)
         ) as unknown[][];
 
+        const weeklyCandles = Object.values(weeklyData.result).find(
+          (value) => Array.isArray(value)
+        ) as unknown[][];
+
+        const yearlyCandles = Object.values(yearlyData.result).find(
+          (value) => Array.isArray(value)
+        ) as unknown[][];
+
         const price = Number(ticker.c[0]);
         const opening = Number(ticker.o);
 
@@ -52,6 +75,12 @@ export async function GET() {
           price,
           changePercent: ((price - opening) / opening) * 100,
           chart: candles.slice(-288).map((candle) => Number(candle[4])),
+          weeklyChart: weeklyCandles
+            .slice(-168)
+            .map((candle) => Number(candle[4])),
+          yearlyChart: yearlyCandles
+            .slice(-365)
+            .map((candle) => Number(candle[4])),
         };
       })
     );
@@ -68,3 +97,4 @@ export async function GET() {
     );
   }
 }
+

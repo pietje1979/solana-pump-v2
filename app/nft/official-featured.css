@@ -1,0 +1,205 @@
+/* Official featured NFT section */
+.nft-official-featured {
+  margin: 55px 0;
+}
+
+.nft-official-featured-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.nft-official-featured-heading h2 {
+  margin: 8px 0;
+  color: #f4f7ff;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.nft-official-featured-heading h2 span {
+  color: #00e5d4;
+}
+
+.nft-official-featured-heading p {
+  color: #929db2;
+  font-size: 13px;
+}
+
+.nft-official-featured-link {
+  color: #00e5d4;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.nft-official-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.nft-official-card {
+  display: block;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 17px;
+  background: #111827;
+  color: #f4f7ff;
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.nft-official-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(0,229,212,.55);
+}
+
+.nft-official-card-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, rgba(0,229,212,.25), transparent 55%),
+    linear-gradient(145deg, #1a3442, #111526 75%);
+}
+
+.nft-official-card-art.rarity-rare {
+  background: radial-gradient(circle at center, #17466c, #111526 75%);
+}
+
+.nft-official-card-art.rarity-epic {
+  background: radial-gradient(circle at center, #542b80, #111526 75%);
+}
+
+.nft-official-card-art.rarity-legendary {
+  background: radial-gradient(circle at center, #74501e, #171323 75%);
+}
+
+.nft-official-card-symbol {
+  font-size: clamp(65px, 8vw, 105px);
+  filter: drop-shadow(0 0 25px rgba(0,229,212,.4));
+}
+
+.nft-official-card-number {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  color: rgba(255,255,255,.7);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.nft-official-card-brand {
+  position: absolute;
+  bottom: 13px;
+  left: 14px;
+  color: rgba(255,255,255,.65);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.nft-official-card-info {
+  padding: 15px;
+}
+
+.nft-official-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.nft-official-rarity {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: rgba(166,180,196,.13);
+  color: #a6b4c4;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.nft-official-rarity.rarity-rare {
+  color: #36a9ff;
+  background: rgba(54,169,255,.13);
+}
+
+.nft-official-rarity.rarity-epic {
+  color: #b45cff;
+  background: rgba(180,92,255,.13);
+}
+
+.nft-official-rarity.rarity-legendary {
+  color: #ffb547;
+  background: rgba(255,181,71,.13);
+}
+
+.nft-official-card-id {
+  color: #8995aa;
+  font-size: 10px;
+}
+
+.nft-official-card-info h3 {
+  margin: 13px 0 5px;
+  font-size: 16px;
+}
+
+.nft-official-card-info p {
+  color: #929db2;
+  font-size: 12px;
+}
+
+.nft-official-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+
+.nft-official-card-bottom strong {
+  color: #00e5d4;
+  font-size: 14px;
+}
+
+.nft-official-card-bottom span {
+  color: #929db2;
+  font-size: 11px;
+}
+
+@media (max-width: 850px) {
+  .nft-official-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .nft-official-featured-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nft-official-featured-grid {
+    gap: 11px;
+  }
+
+  .nft-official-card-info {
+    padding: 11px;
+  }
+
+  .nft-official-card-info h3 {
+    font-size: 13px;
+  }
+
+  .nft-official-card-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

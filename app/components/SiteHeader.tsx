@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +26,7 @@ export default function SiteHeader() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState("");
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const seenNotificationIdsRef = useRef<Set<number> | null>(null);
@@ -44,7 +44,9 @@ export default function SiteHeader() {
           ? "community"
           : pathname.startsWith("/wallet")
             ? "wallet"
-            : "crypto";
+            : pathname.startsWith("/crypto")
+              ? "crypto"
+              : "home";
 
   const unreadCount = notifications.filter(
     (notification) => !notification.is_read
@@ -53,9 +55,15 @@ export default function SiteHeader() {
   useEffect(() => {
     setMounted(true);
 
-    const savedPreference = localStorage.getItem("solana-pump-notification-sound");
+    const savedPreference = localStorage.getItem(
+      "solana-pump-notification-sound"
+    );
     setSoundEnabled(savedPreference === "true");
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   async function prepareAudio() {
     try {
@@ -233,17 +241,23 @@ export default function SiteHeader() {
   return (
     <header className="site-header" data-page={page}>
       <div className="site-header-inner">
+        <button
+          type="button"
+          className="site-menu-toggle"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuOpen ? "Menu sluiten" : "Menu openen"}
+          aria-expanded={menuOpen}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+
         <Link href="/" className="site-logo">
           SOLANA<span>.PUMP</span>
         </Link>
 
-        <nav className="site-nav">
-          <Link href="/" className="site-nav-link">Launch</Link>
-          <Link href="/coins" className="site-nav-link">Meme Trade</Link>
-          <Link href="/community" className="site-nav-link">Community</Link>
-        </nav>
-
-        <div className="flex items-center gap-3">
+        <div className="site-header-actions">
           {mounted && connected && (
             <div className="relative">
               <button
@@ -333,7 +347,9 @@ export default function SiteHeader() {
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-[#FFB000]">
-                              {notification.notification_type === "like" ? "♥" : "💬"}
+                              {notification.notification_type === "like"
+                                ? "♥"
+                                : "💬"}
                             </span>
                             <span className="font-semibold text-white">
                               {username}
@@ -341,7 +357,9 @@ export default function SiteHeader() {
                           </div>
                           <p className="mt-1 text-gray-300">{message}</p>
                           <p className="mt-1 text-xs text-gray-500">
-                            {new Date(notification.created_at).toLocaleString("nl-NL")}
+                            {new Date(
+                              notification.created_at
+                            ).toLocaleString("nl-NL")}
                           </p>
                         </Link>
                       );
@@ -357,6 +375,149 @@ export default function SiteHeader() {
           </div>
         </div>
       </div>
+
+      {menuOpen && (
+        <div
+          className="site-menu-backdrop"
+          onClick={() => setMenuOpen(false)}
+        >
+          <aside
+            className="site-menu-panel"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="site-menu-heading">
+              <span>NAVIGATIE</span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Menu sluiten"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">PLATFORM</div>
+              <Link
+                href="/"
+                className="site-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>🚀</span> Home / Launch
+              </Link>
+              <Link
+                href="/crypto"
+                className="site-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>📈</span> Crypto Trade
+              </Link>
+              <Link
+                href="/coins"
+                className="site-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>🪙</span> Meme Trade
+              </Link>
+              <Link
+                href="/nft"
+                className="site-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>🎨</span> NFT Market
+              </Link>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">COMMUNITY</div>
+              <Link
+                href="/community"
+                className="site-menu-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>👥</span> Community
+              </Link>
+              {connected && walletAddress && (
+                <Link
+                  href={`/profile/${walletAddress}`}
+                  className="site-menu-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span>👤</span> Mijn profiel
+                </Link>
+              )}
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>🏆</span> Leaderboard <small>BINNENKORT</small>
+              </div>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">WALLET & FINANCIËN</div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>👛</span> Wallet <small>RECHTSBOVEN</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>💸</span> Verzenden <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>📥</span> Ontvangen <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>📊</span> Transactiegeschiedenis <small>BINNENKORT</small>
+              </div>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">NFT & COLLECTIBLES</div>
+              <a href="/nft/create" className="site-menu-link">
+                <span>🖼️</span> NFT aanmaken
+              </a>
+              <a href="/nft/collection" className="site-menu-link">
+                <span>🎭</span> Mijn collectie
+              </a>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">BEHEER & INSTELLINGEN</div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>⚙️</span> Instellingen <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>🔐</span> Beveiliging <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>🛡️</span> Platformveiligheid <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>💰</span> Treasury <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>📈</span> Platformstatistieken <small>BINNENKORT</small>
+              </div>
+            </div>
+
+            <div className="site-menu-section">
+              <div className="site-menu-section-title">INFORMATIE</div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>📖</span> Over SOLANA.PUMP <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>📜</span> Gebruiksvoorwaarden <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>🔒</span> Privacybeleid <small>BINNENKORT</small>
+              </div>
+              <div className="site-menu-link site-menu-link-disabled">
+                <span>❓</span> Help & ondersteuning <small>BINNENKORT</small>
+              </div>
+            </div>
+
+            <div className="site-menu-footer">
+              SOLANA<span>.PUMP</span>
+            </div>
+          </aside>
+        </div>
+      )}
     </header>
   );
 }

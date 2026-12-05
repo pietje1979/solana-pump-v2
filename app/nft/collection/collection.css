@@ -1,0 +1,372 @@
+
+.my-collection {
+  --collection-accent: #00e5d4;
+  --collection-purple: #9b6bff;
+  min-height: 100vh;
+  padding: 48px 5% 90px;
+  color: #f4f5ff;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(0, 229, 212, 0.09), transparent 35%),
+    radial-gradient(ellipse at 90% 15%, rgba(155, 107, 255, 0.09), transparent 32%),
+    #080a12;
+}
+
+.collection-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  max-width: 1400px;
+  margin: 0 auto 34px;
+  padding: 42px;
+  border: 1px solid rgba(0, 229, 212, 0.2);
+  border-radius: 24px;
+  background: linear-gradient(115deg, rgba(0, 229, 212, 0.09), rgba(155, 107, 255, 0.09));
+}
+
+.collection-eyebrow {
+  color: var(--collection-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.collection-hero h1 {
+  margin: 12px 0;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+
+.collection-hero p,
+.collection-toolbar p {
+  max-width: 650px;
+  color: #a4a9bc;
+  line-height: 1.7;
+}
+
+.collection-create-button {
+  flex-shrink: 0;
+  padding: 15px 22px;
+  border-radius: 12px;
+  color: #061012;
+  background: var(--collection-accent);
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.collection-create-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(0, 229, 212, 0.22);
+}
+
+.collection-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1400px;
+  margin: 0 auto 48px;
+}
+
+.collection-stat {
+  padding: 23px;
+  border: 1px solid #222638;
+  border-radius: 17px;
+  background: #10131f;
+}
+
+.collection-stat span,
+.collection-stat small {
+  display: block;
+  color: #9299ae;
+  font-size: 12px;
+}
+
+.collection-stat strong {
+  display: block;
+  margin: 12px 0 7px;
+  color: #fff;
+  font-size: 29px;
+  font-weight: 900;
+}
+
+.collection-stat small {
+  font-size: 10px;
+}
+
+.collection-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto 22px;
+}
+
+.collection-toolbar h2 {
+  margin: 0 0 7px;
+  font-size: 25px;
+}
+
+.collection-toolbar p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.collection-toolbar input {
+  width: min(320px, 100%);
+  padding: 14px 17px;
+  border: 1px solid #30364a;
+  border-radius: 12px;
+  outline: none;
+  color: #fff;
+  background: #111522;
+}
+
+.collection-toolbar input:focus {
+  border-color: var(--collection-accent);
+}
+
+.collection-filters {
+  max-width: 1400px;
+  margin: 0 auto 27px;
+  padding: 18px;
+  border: 1px solid #222638;
+  border-radius: 15px;
+  background: #10131f;
+}
+
+.collection-filter-row,
+.collection-rarity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.collection-filter-row button,
+.collection-rarity-row button {
+  padding: 9px 15px;
+  border: 1px solid #30364a;
+  border-radius: 9px;
+  color: #aeb4c7;
+  background: #151927;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+.collection-filter-row button:hover,
+.collection-rarity-row button:hover,
+.collection-filter-row button.active,
+.collection-rarity-row button.active {
+  border-color: var(--collection-accent);
+  color: var(--collection-accent);
+  background: rgba(0, 229, 212, 0.08);
+}
+
+.collection-rarity-row {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #252a3b;
+}
+
+.collection-rarity-row span {
+  margin-right: 5px;
+  color: #9299ae;
+  font-size: 12px;
+}
+
+.my-nft-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.my-nft-card {
+  overflow: hidden;
+  border: 1px solid #282d40;
+  border-radius: 17px;
+  background: #10131f;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.my-nft-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(0, 229, 212, 0.55);
+}
+
+.my-nft-art {
+  position: relative;
+  display: flex;
+  min-height: 235px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #244b58, #101b2c 60%, #111322);
+}
+
+.my-nft-art.samurai {
+  background: radial-gradient(circle at 50% 45%, #51316e, #1d1837 65%, #111322);
+}
+
+.my-nft-art.guardian {
+  background: radial-gradient(circle at 50% 45%, #66502d, #29233b 65%, #111322);
+}
+
+.my-nft-art.fox {
+  background: radial-gradient(circle at 50% 45%, #62402c, #292039 65%, #111322);
+}
+
+.my-nft-number {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 7px;
+  color: #fff;
+  background: rgba(0,0,0,0.35);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.my-nft-emoji {
+  font-size: 88px;
+  filter: drop-shadow(0 10px 20px rgba(0,0,0,0.45));
+}
+
+.my-nft-rarity {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: #d3dce8;
+  background: rgba(0,0,0,0.55);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.my-nft-rarity.rare { color: #36a9ff; }
+.my-nft-rarity.epic { color: #b45cff; }
+.my-nft-rarity.legendary { color: #ffb547; }
+.my-nft-rarity.mythic { color: #ff5cc8; }
+
+.my-nft-info {
+  padding: 17px;
+}
+
+.my-nft-category {
+  color: var(--collection-accent);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+
+.my-nft-info h3 {
+  margin: 8px 0;
+  font-size: 19px;
+}
+
+.my-nft-info p {
+  margin: 0;
+  color: #9299ae;
+  font-size: 12px;
+}
+
+.my-nft-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid #292e40;
+}
+
+.my-nft-footer small,
+.my-nft-footer strong {
+  display: block;
+}
+
+.my-nft-footer small {
+  margin-bottom: 5px;
+  color: #9299ae;
+  font-size: 10px;
+}
+
+.my-nft-footer strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.my-nft-footer a {
+  color: var(--collection-accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.collection-empty {
+  grid-column: 1 / -1;
+  padding: 55px 20px;
+  border: 1px dashed #34394c;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.collection-empty span {
+  font-size: 42px;
+}
+
+.collection-empty h3 {
+  margin-bottom: 8px;
+}
+
+.collection-empty p {
+  color: #9299ae;
+  font-size: 13px;
+}
+
+.collection-notice {
+  max-width: 1400px;
+  margin: 35px auto 0;
+  padding: 19px 22px;
+  border: 1px solid rgba(155, 107, 255, 0.25);
+  border-radius: 13px;
+  background: rgba(155, 107, 255, 0.06);
+}
+
+.collection-notice strong {
+  color: #b99aff;
+  font-size: 12px;
+}
+
+.collection-notice p {
+  margin: 8px 0 0;
+  color: #a4a9bc;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1050px) {
+  .my-nft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 650px) {
+  .my-collection { padding: 28px 16px 60px; }
+  .collection-hero { align-items: flex-start; flex-direction: column; padding: 25px; }
+  .collection-toolbar { align-items: stretch; flex-direction: column; }
+  .collection-toolbar input { width: 100%; }
+  .my-nft-grid { grid-template-columns: 1fr; }
+  .collection-stats { gap: 10px; }
+  .collection-stat { padding: 16px; }
+  .collection-stat strong { font-size: 23px; }
+}

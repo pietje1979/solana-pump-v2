@@ -1,0 +1,234 @@
+.official-detail-page {
+  width: min(1200px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 45px 0 70px;
+  color: #f4f7ff;
+}
+
+.official-detail-back {
+  display: inline-block;
+  margin-bottom: 30px;
+  color: #00e5d4;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.official-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.official-detail-art {
+  position: relative;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0,229,212,.25), transparent 42%),
+    linear-gradient(145deg, #172b3b, #101323 65%, #25153b);
+}
+
+.official-detail-art.art-rare {
+  background: radial-gradient(circle at center, #17466c, #111526 70%);
+}
+
+.official-detail-art.art-epic {
+  background: radial-gradient(circle at center, #542b80, #111526 70%);
+}
+
+.official-detail-art.art-legendary {
+  background: radial-gradient(circle at center, #74501e, #171323 70%);
+}
+
+.official-detail-art.art-mythic {
+  background: radial-gradient(circle at center, #762c79, #171323 70%);
+}
+
+.official-detail-number,
+.official-detail-brand {
+  position: absolute;
+  left: 25px;
+  color: rgba(255,255,255,.7);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 800;
+}
+
+.official-detail-number {
+  top: 25px;
+}
+
+.official-detail-brand {
+  bottom: 25px;
+}
+
+.official-detail-symbol {
+  font-size: clamp(110px, 18vw, 190px);
+  filter: drop-shadow(0 0 35px rgba(0,229,212,.4));
+}
+
+.official-detail-info {
+  padding: 12px 0;
+}
+
+.official-detail-eyebrow {
+  color: #00e5d4;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+
+.official-detail-rarity {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 7px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(166,180,196,.14);
+  color: #a6b4c4;
+}
+
+.official-detail-rarity.rarity-rare {
+  color: #36a9ff;
+  background: rgba(54,169,255,.13);
+}
+
+.official-detail-rarity.rarity-epic {
+  color: #b45cff;
+  background: rgba(180,92,255,.13);
+}
+
+.official-detail-rarity.rarity-legendary {
+  color: #ffb547;
+  background: rgba(255,181,71,.13);
+}
+
+.official-detail-rarity.rarity-mythic {
+  color: #ff5cc8;
+  background: rgba(255,92,200,.13);
+}
+
+.official-detail-info h1 {
+  margin: 18px 0 12px;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.1;
+}
+
+.official-detail-description {
+  color: #aab4c8;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.official-detail-price {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 28px 0;
+  padding: 22px;
+  border: 1px solid rgba(0,229,212,.25);
+  border-radius: 16px;
+  background: rgba(0,229,212,.06);
+}
+
+.official-detail-price small {
+  color: #8d9bb2;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  font-weight: 800;
+}
+
+.official-detail-price strong {
+  color: #00e5d4;
+  font-size: 30px;
+}
+
+.official-detail-price span {
+  color: #8995aa;
+  font-size: 12px;
+}
+
+.official-detail-properties {
+  margin-top: 30px;
+}
+
+.official-detail-properties h2 {
+  margin-bottom: 15px;
+  font-size: 19px;
+}
+
+.official-detail-properties div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-size: 13px;
+}
+
+.official-detail-properties div span {
+  color: #8d9bb2;
+}
+
+.official-detail-properties div strong {
+  text-align: right;
+  color: #e8edf7;
+}
+
+.official-detail-buy {
+  width: 100%;
+  margin-top: 28px;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #263445;
+  color: #8492a8;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: not-allowed;
+}
+
+.official-detail-disclaimer {
+  margin-top: 35px;
+  padding: 18px;
+  border: 1px solid rgba(255,181,71,.2);
+  border-radius: 12px;
+  color: #aab4c8;
+  background: rgba(255,181,71,.05);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 800px) {
+  .official-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .official-detail-art {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 480px) {
+  .official-detail-page {
+    width: min(100% - 28px, 1200px);
+    padding-top: 28px;
+  }
+
+  .official-detail-art {
+    min-height: 300px;
+  }
+
+  .official-detail-properties div {
+    font-size: 12px;
+  }
+}

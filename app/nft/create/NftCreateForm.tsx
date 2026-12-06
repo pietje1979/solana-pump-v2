@@ -12,15 +12,14 @@ import {
   MINT_SIZE,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
-  AuthorityType,
   createInitializeMintInstruction,
   createAssociatedTokenAccountInstruction,
   createMintToInstruction,
-  createSetAuthorityInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import {
   createMetadataAccountV3,
+  createMasterEditionV3,
   mplTokenMetadata,
 } from "@metaplex-foundation/mpl-token-metadata";
 import { createNoopSigner } from "@metaplex-foundation/umi";
@@ -255,24 +254,18 @@ export default function NftCreateForm() {
         )
       );
 
-      transaction.add(
-        createSetAuthorityInstruction(
-          mint.publicKey,
-          wallet,
-          AuthorityType.MintTokens,
-          null,
-          [],
-          TOKEN_PROGRAM_ID
-        ),
-        createSetAuthorityInstruction(
-          mint.publicKey,
-          wallet,
-          AuthorityType.FreezeAccount,
-          null,
-          [],
-          TOKEN_PROGRAM_ID
-        )
-      );
+      const masterEditionBuilder = createMasterEditionV3(umi, {
+        mint: fromWeb3JsPublicKey(mint.publicKey),
+        updateAuthority: createNoopSigner(umiWallet),
+        mintAuthority: createNoopSigner(umiWallet),
+        payer: createNoopSigner(umiWallet),
+        maxSupply: 0,
+      });
+
+      const masterEditionInstructions =
+        masterEditionBuilder.getInstructions().map(toWeb3JsInstruction);
+
+      transaction.add(...masterEditionInstructions);
 
       const latest = await connection.getLatestBlockhash("confirmed");
 

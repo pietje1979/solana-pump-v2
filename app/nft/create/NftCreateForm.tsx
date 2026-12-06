@@ -1,9 +1,69 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  Connection,
+  Keypair,
+  SystemProgram,
+  Transaction,
+} from "@solana/web3.js";
+import {
+  MINT_SIZE,
+  TOKEN_PROGRAM_ID,
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  AuthorityType,
+  createInitializeMintInstruction,
+  createAssociatedTokenAccountInstruction,
+  createMintToInstruction,
+  createSetAuthorityInstruction,
+  getAssociatedTokenAddressSync,
+} from "@solana/spl-token";
+import {
+  createMetadataAccountV3,
+  mplTokenMetadata,
+} from "@metaplex-foundation/mpl-token-metadata";
+import { createNoopSigner } from "@metaplex-foundation/umi";
+import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
+import {
+  fromWeb3JsPublicKey,
+  toWeb3JsInstruction,
+} from "@metaplex-foundation/umi-web3js-adapters";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+
+const umi = createUmi("https://api.devnet.solana.com").use(
+  mplTokenMetadata()
+);
+
+type UploadResult = {
+  success?: boolean;
+  url?: string;
+  error?: string;
+};
+
+async function uploadToPinata(file: File): Promise<UploadResult> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result.url) {
+    throw new Error(result.error || "Upload naar Pinata mislukt.");
+  }
+
+  return result;
+}
 
 export default function NftCreateForm() {
+  const { connection } = useConnection();
+  const { publicKey, connected, sendTransaction } = useWallet();
+
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -11,16 +71,26 @@ export default function NftCreateForm() {
   const [category, setCategory] = useState("Art");
   const [rarity, setRarity] = useState("Common");
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mintAddress, setMintAddress] = useState("");
+  const [signature, setSignature] = useState("");
 
-  function handleImage(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleImage(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setStatus("Selecteer een geldig afbeeldingsbestand.");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setStatus("Gebruik een PNG-, JPG- of WEBP-afbeelding.");
       return;
     }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setStatus("De afbeelding mag maximaal 5 MB groot zijn.");
+      return;
+    }
+
+    setSelectedImage(file);
 
     const reader = new FileReader();
 
@@ -32,11 +102,226 @@ export default function NftCreateForm() {
     reader.readAsDataURL(file);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus(
-      "Je NFT is voorbereid als demo. Uploaden en minten op Solana volgen later."
-    );
+
+    if (busy) return;
+
+    if (!connected || !publicKey) {
+      setStatus("Verbind eerst je Phantom-wallet.");
+      return;
+    }
+
+    if (!selectedImage) {
+      setStatus("Selecteer eerst een NFT-afbeelding.");
+      return;
+    }
+
+    if (!name.trim() || name.trim().length > 32) {
+      setStatus("De NFT-naam moet tussen 1 en 32 tekens bevatten.");
+      return;
+    }
+
+    setBusy(true);
+    setStatus("");
+    setMintAddress("");
+    setSignature("");
+
+    try {
+      setStatus("Stap 1/5: NFT-afbeelding uploaden naar Pinata...");
+
+      const imageUpload = await uploadToPinata(selectedImage);
+
+      if (!imageUpload.url) {
+        throw new Error("Geen afbeeldingslink ontvangen van Pinata.");
+      }
+
+      setStatus("Stap 2/5: NFT-metadata uploaden naar Pinata...");
+
+      const metadata = {
+        name: name.trim(),
+        symbol: "SPNFT",
+        description: description.trim(),
+        image: imageUpload.url,
+        external_url: "https://solana-pump-v2-pi.vercel.app/",
+        attributes: [
+          { trait_type: "Category", value: category },
+          { trait_type: "Rarity", value: rarity },
+          ...(collection.trim()
+            ? [{ trait_type: "Collection", value: collection.trim() }]
+            : []),
+        ],
+        properties: {
+          category: "image",
+          files: [
+            {
+              uri: imageUpload.url,
+              type: selectedImage.type,
+            },
+          ],
+          creators: [],
+        },
+      };
+
+      const metadataFile = new File(
+        [JSON.stringify(metadata, null, 2)],
+        "nft-metadata.json",
+        { type: "application/json" }
+      );
+
+      const metadataUpload = await uploadToPinata(metadataFile);
+
+      if (!metadataUpload.url) {
+        throw new Error("Geen metadata-link ontvangen van Pinata.");
+      }
+
+      setStatus("Stap 3/5: NFT-transactie voorbereiden...");
+
+      const wallet = publicKey;
+      const mint = Keypair.generate();
+      const decimals = 0;
+
+      const rent =
+        await connection.getMinimumBalanceForRentExemption(MINT_SIZE);
+
+      const tokenAccount = getAssociatedTokenAddressSync(
+        mint.publicKey,
+        wallet,
+        false,
+        TOKEN_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      );
+
+      const transaction = new Transaction();
+
+      transaction.add(
+        SystemProgram.createAccount({
+          fromPubkey: wallet,
+          newAccountPubkey: mint.publicKey,
+          space: MINT_SIZE,
+          lamports: rent,
+          programId: TOKEN_PROGRAM_ID,
+        }),
+        createInitializeMintInstruction(
+          mint.publicKey,
+          decimals,
+          wallet,
+          wallet,
+          TOKEN_PROGRAM_ID
+        )
+      );
+
+      const umiWallet = fromWeb3JsPublicKey(wallet);
+
+      const metadataBuilder = createMetadataAccountV3(umi, {
+        mint: fromWeb3JsPublicKey(mint.publicKey),
+        mintAuthority: createNoopSigner(umiWallet),
+        payer: createNoopSigner(umiWallet),
+        updateAuthority: umiWallet,
+        data: {
+          name: name.trim(),
+          symbol: "SPNFT",
+          uri: metadataUpload.url,
+          sellerFeeBasisPoints: 0,
+          creators: null,
+          collection: null,
+          uses: null,
+        },
+        isMutable: true,
+        collectionDetails: null,
+      });
+
+      const metadataInstructions =
+        metadataBuilder.getInstructions().map(toWeb3JsInstruction);
+
+      transaction.add(...metadataInstructions);
+
+      transaction.add(
+        createAssociatedTokenAccountInstruction(
+          wallet,
+          tokenAccount,
+          wallet,
+          mint.publicKey,
+          TOKEN_PROGRAM_ID,
+          ASSOCIATED_TOKEN_PROGRAM_ID
+        ),
+        createMintToInstruction(
+          mint.publicKey,
+          tokenAccount,
+          wallet,
+          1,
+          [],
+          TOKEN_PROGRAM_ID
+        )
+      );
+
+      transaction.add(
+        createSetAuthorityInstruction(
+          mint.publicKey,
+          wallet,
+          AuthorityType.MintTokens,
+          null,
+          [],
+          TOKEN_PROGRAM_ID
+        ),
+        createSetAuthorityInstruction(
+          mint.publicKey,
+          wallet,
+          AuthorityType.FreezeAccount,
+          null,
+          [],
+          TOKEN_PROGRAM_ID
+        )
+      );
+
+      const latest = await connection.getLatestBlockhash("confirmed");
+
+      transaction.feePayer = wallet;
+      transaction.recentBlockhash = latest.blockhash;
+      transaction.partialSign(mint);
+
+      setStatus(
+        "Stap 4/5: controleer de NFT-transactie in Phantom en bevestig deze..."
+      );
+
+      const txSignature = await sendTransaction(
+        transaction,
+        connection,
+        { preflightCommitment: "confirmed" }
+      );
+
+      const confirmation = await connection.confirmTransaction(
+        {
+          signature: txSignature,
+          blockhash: latest.blockhash,
+          lastValidBlockHeight: latest.lastValidBlockHeight,
+        },
+        "confirmed"
+      );
+
+      if (confirmation.value.err) {
+        throw new Error("De NFT-transactie is niet geslaagd.");
+      }
+
+      const createdMint = mint.publicKey.toBase58();
+
+      setMintAddress(createdMint);
+      setSignature(txSignature);
+
+      setStatus(
+        "Stap 5/5: NFT aangemaakt! Controleer nu je Phantom-wallet en Mijn collectie."
+      );
+    } catch (error) {
+      console.error("NFT minten mislukt:", error);
+
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : "Er is iets misgegaan bij het aanmaken van de NFT."
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -70,20 +355,21 @@ export default function NftCreateForm() {
                 <span className="nft-upload-icon">✦</span>
                 <strong>Drop your artwork here</strong>
                 <span>or click to browse your files</span>
-                <small>PNG, JPG, GIF or WEBP</small>
+                <small>PNG, JPG or WEBP · Maximum 5 MB</small>
               </>
             )}
             <input
               type="file"
-              accept="image/png,image/jpeg,image/gif,image/webp"
+              accept="image/png,image/jpeg,image/webp"
               onChange={handleImage}
+              disabled={busy}
             />
           </label>
 
           <div className="nft-create-section-heading">
             <span>02</span>
             <div>
-              <h2> NFT Details</h2>
+              <h2>NFT Details</h2>
               <p>Give your collectible its own identity.</p>
             </div>
           </div>
@@ -94,8 +380,9 @@ export default function NftCreateForm() {
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="e.g. Cosmic Guardian"
-              maxLength={50}
+              maxLength={32}
               required
+              disabled={busy}
             />
           </label>
 
@@ -107,6 +394,7 @@ export default function NftCreateForm() {
               placeholder="Tell the story behind your NFT..."
               maxLength={1000}
               rows={5}
+              disabled={busy}
             />
             <small>{description.length}/1000 characters</small>
           </label>
@@ -117,6 +405,7 @@ export default function NftCreateForm() {
               <select
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
+                disabled={busy}
               >
                 <option>Art</option>
                 <option>Gaming</option>
@@ -130,6 +419,7 @@ export default function NftCreateForm() {
               <select
                 value={rarity}
                 onChange={(event) => setRarity(event.target.value)}
+                disabled={busy}
               >
                 <option>Common</option>
                 <option>Rare</option>
@@ -155,6 +445,7 @@ export default function NftCreateForm() {
               onChange={(event) => setCollection(event.target.value)}
               placeholder="e.g. My Digital Universe"
               maxLength={50}
+              disabled={busy}
             />
           </label>
 
@@ -166,9 +457,20 @@ export default function NftCreateForm() {
             </p>
           </div>
 
-          <button className="nft-create-submit" type="submit">
-            PREPARE NFT <span>✦</span>
+          <button
+            className="nft-create-submit"
+            type="submit"
+            disabled={busy || !connected}
+          >
+            {busy ? "MINTING NFT..." : "MINT NFT ON DEVNET"}
+            <span>✦</span>
           </button>
+
+          {!connected && (
+            <p className="nft-create-status" role="status">
+              Verbind eerst je Phantom-wallet via de knop rechtsboven.
+            </p>
+          )}
 
           {status && (
             <p className="nft-create-status" role="status">
@@ -176,9 +478,34 @@ export default function NftCreateForm() {
             </p>
           )}
 
+          {mintAddress && (
+            <div className="nft-create-status" role="status">
+              <strong>NFT mintadres</strong>
+              <p>{mintAddress}</p>
+              <a
+                href={`https://explorer.solana.com/address/${mintAddress}?cluster=devnet`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Bekijk NFT op Solana Explorer ↗
+              </a>
+              {signature && (
+                <p>
+                  <a
+                    href={`https://explorer.solana.com/tx/${signature}?cluster=devnet`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Bekijk transactie ↗
+                  </a>
+                </p>
+              )}
+            </div>
+          )}
+
           <p className="nft-create-disclaimer">
-            Demo mode — uploading, minting and publishing on Solana
-            are not active yet.
+            Solana Devnet test NFT — geen echte marktwaarde.
+            De transactie vereist goedkeuring in je Phantom-wallet.
           </p>
         </section>
 

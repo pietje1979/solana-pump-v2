@@ -36,6 +36,8 @@ const umi = createUmi("https://api.devnet.solana.com").use(
   mplTokenMetadata()
 );
 
+const TREASURY_WALLET = "9wTe2MV9ZpBM9TdRsSY9vkMVH595YSeDbvoEebnE2E6W";
+
 type UploadResult = {
   success?: boolean;
   url?: string;
@@ -63,6 +65,8 @@ async function uploadToPinata(file: File): Promise<string> {
 export default function OfficialCollectionAdmin() {
   const { connection } = useConnection();
   const { connected, publicKey, sendTransaction } = useWallet();
+  const isTreasuryWallet =
+    connected && publicKey?.toBase58() === TREASURY_WALLET;
 
   const [mounted, setMounted] = useState(false);
   const [image, setImage] = useState<File | null>(null);
@@ -101,6 +105,11 @@ export default function OfficialCollectionAdmin() {
 
     if (!connected || !publicKey) {
       setStatus("Verbind eerst je Phantom-wallet.");
+      return;
+    }
+
+    if (!isTreasuryWallet) {
+      setStatus("Verkeerde wallet. Verbind de SOLANA.PUMP Treasury Wallet.");
       return;
     }
 
@@ -344,7 +353,9 @@ export default function OfficialCollectionAdmin() {
 
           <p style={{ color: connected ? "#00E5D4" : "#FFD38A", marginTop: 10 }}>
             {connected && publicKey
-              ? `Verbonden: ${publicKey.toBase58()}`
+              ? isTreasuryWallet
+                ? `Treasury Wallet verbonden: ${publicKey.toBase58()}`
+                : `Verkeerde wallet: ${publicKey.toBase58()} — verbind de Treasury Wallet.`
               : "Wallet niet verbonden"}
           </p>
         </div>
@@ -403,7 +414,7 @@ export default function OfficialCollectionAdmin() {
 
           <button
             type="submit"
-            disabled={busy || Boolean(mintAddress) || !connected}
+            disabled={busy || Boolean(mintAddress) || !isTreasuryWallet}
             style={{
               display: "block",
               width: "100%",
@@ -414,8 +425,8 @@ export default function OfficialCollectionAdmin() {
               background: "#00E5D4",
               color: "#080A10",
               fontWeight: 700,
-              cursor: busy || !connected ? "not-allowed" : "pointer",
-              opacity: busy || !connected ? 0.5 : 1,
+              cursor: busy || !isTreasuryWallet ? "not-allowed" : "pointer",
+              opacity: busy || !isTreasuryWallet ? 0.5 : 1,
             }}
           >
             {busy ? "Bezig..." : "Maak officiële collectie aan"}

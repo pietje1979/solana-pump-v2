@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -14,6 +15,11 @@ type OfficialNft = {
   price: string;
   artwork: string;
   symbol: string;
+  image?: string;
+  metadataUri?: string;
+  mintAddress?: string;
+  verified?: boolean;
+  ipfsUploaded?: boolean;
 };
 
 const rarities: Rarity[] = [
@@ -25,16 +31,112 @@ const rarities: Rarity[] = [
 ];
 
 const nfts: OfficialNft[] = [
-  { id: "SP001", name: "Genesis Robot", rarity: "Common", number: "#001", edition: "1,000 editions", price: "0.15 SOL", artwork: "common", symbol: "🤖" },
-  { id: "SP002", name: "Neon Explorer", rarity: "Common", number: "#002", edition: "1,000 editions", price: "0.20 SOL", artwork: "common", symbol: "🚀" },
-  { id: "SP003", name: "Cyber Guardian", rarity: "Rare", number: "#003", edition: "500 editions", price: "0.45 SOL", artwork: "rare", symbol: "🛡️" },
-  { id: "SP004", name: "Digital Panther", rarity: "Rare", number: "#004", edition: "500 editions", price: "0.55 SOL", artwork: "rare", symbol: "🐆" },
-  { id: "SP005", name: "Quantum Warrior", rarity: "Epic", number: "#005", edition: "150 editions", price: "1.20 SOL", artwork: "epic", symbol: "⚔️" },
-  { id: "SP006", name: "Cosmic Dragon", rarity: "Epic", number: "#006", edition: "150 editions", price: "1.50 SOL", artwork: "epic", symbol: "🐉" },
-  { id: "SP007", name: "Golden Phoenix", rarity: "Legendary", number: "#007", edition: "50 editions", price: "3.00 SOL", artwork: "legendary", symbol: "🔥" },
-  { id: "SP008", name: "Eternal Titan", rarity: "Legendary", number: "#008", edition: "50 editions", price: "3.50 SOL", artwork: "legendary", symbol: "👑" },
-  { id: "SP009", name: "The Origin", rarity: "Mythic", number: "#009", edition: "1 of 1", price: "10.00 SOL", artwork: "mythic", symbol: "💎" },
-  { id: "SP010", name: "Infinite Creator", rarity: "Mythic", number: "#010", edition: "1 of 1", price: "12.00 SOL", artwork: "mythic", symbol: "🌌" },
+  {
+    id: "SP001",
+    name: "Genesis Robot",
+    rarity: "Common",
+    number: "#001",
+    edition: "1 unique NFT · Devnet",
+    price: "",
+    artwork: "common",
+    symbol: "🤖",
+    image: "https://gateway.pinata.cloud/ipfs/bafybeicatyznihxyygrgetrrndxx73r57xsb5qxf2yuwniipwama3dhqs4",
+    mintAddress: "HGx9Xg6cGZKcMFTJU4NgPy5jQ6GoVhwN6hNhRT5SMG9i",
+    verified: true,
+  },
+  {
+    id: "SP002",
+    name: "Neon Explorer",
+    rarity: "Common",
+    number: "#002",
+    edition: "Planned · 1,000 editions",
+    price: "",
+    artwork: "common",
+    symbol: "🚀",
+    image: "https://gateway.pinata.cloud/ipfs/bafybeigd2nnhjiogstiopqfagtoi3xvwygy7m5b2ii6i37tnakkiotsbyi",
+    metadataUri: "https://gateway.pinata.cloud/ipfs/bafkreicjklllgfxontncjdl3dhj3eagnmjpxbh36qz2v3efyb5r2xrouqu",
+    ipfsUploaded: true,
+  },
+  {
+    id: "SP003",
+    name: "Cyber Guardian",
+    rarity: "Rare",
+    number: "#003",
+    edition: "Planned · 500 editions",
+    price: "0.45 SOL",
+    artwork: "rare",
+    symbol: "🛡️",
+  },
+  {
+    id: "SP004",
+    name: "Digital Panther",
+    rarity: "Rare",
+    number: "#004",
+    edition: "Planned · 500 editions",
+    price: "0.55 SOL",
+    artwork: "rare",
+    symbol: "🐆",
+  },
+  {
+    id: "SP005",
+    name: "Quantum Warrior",
+    rarity: "Epic",
+    number: "#005",
+    edition: "Planned · 150 editions",
+    price: "1.20 SOL",
+    artwork: "epic",
+    symbol: "⚔️",
+  },
+  {
+    id: "SP006",
+    name: "Cosmic Dragon",
+    rarity: "Epic",
+    number: "#006",
+    edition: "Planned · 150 editions",
+    price: "1.50 SOL",
+    artwork: "epic",
+    symbol: "🐉",
+  },
+  {
+    id: "SP007",
+    name: "Golden Phoenix",
+    rarity: "Legendary",
+    number: "#007",
+    edition: "Planned · 50 editions",
+    price: "3.00 SOL",
+    artwork: "legendary",
+    symbol: "🔥",
+  },
+  {
+    id: "SP008",
+    name: "Eternal Titan",
+    rarity: "Legendary",
+    number: "#008",
+    edition: "Planned · 50 editions",
+    price: "3.50 SOL",
+    artwork: "legendary",
+    symbol: "👑",
+  },
+  {
+    id: "SP009",
+    name: "The Origin",
+    rarity: "Mythic",
+    number: "#009",
+    edition: "Planned · 1 of 1",
+    price: "10.00 SOL",
+    artwork: "mythic",
+    symbol: "💎",
+  },
+  {
+    id: "SP010",
+    name: "Infinite Creator",
+    rarity: "Mythic",
+    number: "#010",
+    edition: "Planned · 1 of 1",
+    price: "12.00 SOL",
+    artwork: "mythic",
+    symbol: "🌌",
+  },
 ];
 
 export default function OfficialCollection() {
@@ -64,7 +166,7 @@ export default function OfficialCollection() {
         <div className="official-nft-stats">
           <div>
             <strong>10</strong>
-            <span>Demo designs</span>
+            <span>Official collectibles</span>
           </div>
           <div>
             <strong>05</strong>
@@ -114,7 +216,9 @@ export default function OfficialCollection() {
           <div>
             <p className="official-nft-eyebrow">OFFICIAL SERIES</p>
             <h2>Explore collectibles</h2>
-            <p>{filteredNfts.length} demo collectibles</p>
+            <p>
+              {filteredNfts.length} collectibles · 1 minted · 1 uploaded to IPFS
+            </p>
           </div>
 
           <button
@@ -156,13 +260,39 @@ export default function OfficialCollection() {
             >
               <div className={`official-nft-art art-${nft.artwork}`}>
                 <span className="official-nft-number">{nft.number}</span>
-                <span className="official-nft-symbol">{nft.symbol}</span>
+
+                {nft.image ? (
+                  <img
+                    src={nft.image}
+                    alt={nft.name}
+                    className="official-nft-real-image"
+                  />
+                ) : (
+                  <span className="official-nft-symbol">{nft.symbol}</span>
+                )}
+
                 <span className="official-nft-brand">SOLANA.PUMP</span>
+
+                {nft.verified && (
+                  <span className="official-nft-verified">
+                    ✓ ON-CHAIN VERIFIED
+                  </span>
+                )}
+
+                {!nft.verified && (
+                  <span className="official-nft-verified">
+                    {nft.ipfsUploaded
+                      ? "IPFS UPLOADED · NOT MINTED"
+                      : "PLANNED · NOT MINTED"}
+                  </span>
+                )}
               </div>
 
               <div className="official-nft-card-info">
                 <div className="official-nft-card-top">
-                  <span className={`official-rarity-tag rarity-${nft.rarity.toLowerCase()}`}>
+                  <span
+                    className={`official-rarity-tag rarity-${nft.rarity.toLowerCase()}`}
+                  >
                     {nft.rarity}
                   </span>
                   <span className="official-nft-id">{nft.id}</span>
@@ -173,8 +303,14 @@ export default function OfficialCollection() {
 
                 <div className="official-nft-card-bottom">
                   <div>
-                    <small>DEMO PRICE</small>
-                    <strong>{nft.price}</strong>
+                    <small>COLLECTION STATUS</small>
+                    <strong>
+                      {nft.verified
+                        ? "Verified · Devnet"
+                        : nft.ipfsUploaded
+                          ? "IPFS uploaded"
+                          : "Planned · Not minted"}
+                    </strong>
                   </div>
                   <span className="official-card-view">View details →</span>
                 </div>
@@ -196,10 +332,13 @@ export default function OfficialCollection() {
       </section>
 
       <p className="official-nft-disclaimer">
-        These are concept designs and demo prices, not minted NFTs.
-        Edition sizes and prices are provisional. No purchases or
-        blockchain transactions are currently possible.
+        Genesis Robot #001 is minted and verified on Solana Devnet.
+        Neon Explorer #002 has artwork and metadata uploaded to IPFS but
+        has not yet been minted. SP003 through SP010 are planned collectibles.
+        Edition sizes and indicative prices are provisional. Marketplace
+        transactions are not yet available.
       </p>
     </main>
   );
 }
+

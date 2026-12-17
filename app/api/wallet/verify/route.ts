@@ -1,10 +1,49 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import nacl from "tweetnacl";
 import { PublicKey } from "@solana/web3.js";
-import { createWalletSession, walletSessionCookie } from "../../../../lib/wallet-session";
+import {
+  createWalletSession,
+  walletSessionCookie,
+} from "../../../../lib/wallet-session";
+import { checkRateLimit } from "../../../../lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    let rateLimit;
+
+    try {
+      rateLimit = await checkRateLimit(req, {
+        limit: 10,
+        windowSeconds: 300,
+        scope: "wallet-verify",
+      });
+    } catch {
+      return NextResponse.json(
+        { error: "Wallet-verificatie is tijdelijk niet beschikbaar." },
+        { status: 503 }
+      );
+    }
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Te veel verificatiepogingen. Probeer het later opnieuw." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(
+              Math.max(
+                1,
+                Math.ceil(
+                  (new Date(rateLimit.resetAt).getTime() - Date.now()) / 1000
+                )
+              )
+            ),
+          },
+        }
+      );
+    }
+
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.SUPABASE_SECRET_KEY;
 
@@ -16,15 +55,21 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const wallet = typeof body.wallet_address === "string"
-      ? body.wallet_address.trim()
-      : "";
-    const signature = typeof body.signature === "string"
-      ? body.signature
-      : "";
-    const nonce = typeof body.nonce === "string"
-      ? body.nonce
-      : "";
+
+    const wallet =
+      typeof body.wallet_address === "string"
+        ? body.wallet_address.trim()
+        : "";
+
+    const signature =
+      typeof body.signature === "string"
+        ? body.signature
+        : "";
+
+    const nonce =
+      typeof body.nonce === "string"
+        ? body.nonce
+        : "";
 
     let publicKey: PublicKey;
 
@@ -49,9 +94,9 @@ export async function POST(req: NextRequest) {
       {
         headers: {
           apikey: key,
-          Authorization: `Bearer ${key}`
+          Authorization: `Bearer ${key}`,
         },
-        cache: "no-store"
+        cache: "no-store",
       }
     );
 
@@ -65,7 +110,10 @@ export async function POST(req: NextRequest) {
     const challenges = await challengeResponse.json();
     const challenge = challenges[0];
 
-    if (!challenge || new Date(challenge.expires_at).getTime() <= Date.now()) {
+    if (
+      !challenge ||
+      new Date(challenge.expires_at).getTime() <= Date.now()
+    ) {
       return NextResponse.json(
         { error: "Verificatiecode verlopen. Probeer opnieuw." },
         { status: 401 }
@@ -95,16 +143,16 @@ export async function POST(req: NextRequest) {
         headers: {
           apikey: key,
           Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           p_wallet_address: wallet,
-          p_nonce: nonce
-        })
+          p_nonce: nonce,
+        }),
       }
     );
 
-    if (!consumeResponse.ok || await consumeResponse.json() !== true) {
+    if (!consumeResponse.ok || (await consumeResponse.json()) !== true) {
       return NextResponse.json(
         { error: "Verificatiecode is al gebruikt of verlopen." },
         { status: 401 }
@@ -113,16 +161,20 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({
       verified: true,
-      wallet_address: wallet
+      wallet_address: wallet,
     });
 
-    response.cookies.set(walletSessionCookie, createWalletSession(wallet), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      path: "/",
-      maxAge: 7 * 24 * 60 * 60
-    });
+    response.cookies.set(
+      walletSessionCookie,
+      createWalletSession(wallet),
+      {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60,
+      }
+    );
 
     return response;
   } catch (error) {

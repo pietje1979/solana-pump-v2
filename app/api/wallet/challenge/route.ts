@@ -1,9 +1,45 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { PublicKey } from "@solana/web3.js";
+import { checkRateLimit } from "../../../../lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    let rateLimit;
+
+    try {
+      rateLimit = await checkRateLimit(req, {
+        limit: 5,
+        windowSeconds: 300,
+        scope: "wallet-challenge",
+      });
+    } catch {
+      return NextResponse.json(
+        { error: "Wallet-verificatie is tijdelijk niet beschikbaar." },
+        { status: 503 }
+      );
+    }
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Te veel verificatie-aanvragen. Probeer het later opnieuw." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(
+              Math.max(
+                1,
+                Math.ceil(
+                  (new Date(rateLimit.resetAt).getTime() - Date.now()) / 1000
+                )
+              )
+            ),
+          },
+        }
+      );
+    }
+
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.SUPABASE_SECRET_KEY;
 
@@ -15,9 +51,10 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const wallet = typeof body.wallet_address === "string"
-      ? body.wallet_address.trim()
-      : "";
+    const wallet =
+      typeof body.wallet_address === "string"
+        ? body.wallet_address.trim()
+        : "";
 
     try {
       new PublicKey(wallet);
@@ -33,7 +70,7 @@ export async function POST(req: NextRequest) {
       "SOLANA.PUMP wallet verification",
       `Wallet: ${wallet}`,
       `Nonce: ${nonce}`,
-      "This signature verifies wallet ownership. It does not authorize a transaction."
+      "This signature verifies wallet ownership. It does not authorize a transaction.",
     ].join("\n");
 
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
@@ -46,14 +83,14 @@ export async function POST(req: NextRequest) {
           apikey: key,
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates,return=minimal"
+          Prefer: "resolution=merge-duplicates,return=minimal",
         },
         body: JSON.stringify({
           wallet_address: wallet,
           nonce,
           message,
-          expires_at: expiresAt
-        })
+          expires_at: expiresAt,
+        }),
       }
     );
 
